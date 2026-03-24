@@ -1,17 +1,52 @@
-# Log Rotation & Cleanup Tool
+# log-rotation-cleanup-tool
 
-Archives old logs, truncates originals, and deletes stale archives based on retention settings.
+A Bash script that compresses old .log files into an archive directory, truncates the originals, and deletes archived .gz files past a retention threshold.
 
-## Features
-- Custom retention windows
-- Compression to `.gz`
-- Dry-run safety mode
-- Cron-friendly execution
+## Key features
 
-## Usage
+- Separate retention for rotation and archive deletion
+- Dry-run mode enabled by default
+- Creates archive directory automatically
+
+## Project structure
+
+- `log_cleanup.sh` — Rotation and cleanup logic
+
+## Requirements
+
+- Bash
+- find
+- gzip
+- truncate
+
+## Setup
+
 ```bash
-DRY_RUN=true ./log_cleanup.sh /var/log/myapp ./archive
+git clone https://github.com/biprajit007/log-rotation-cleanup-tool.git
+cd log-rotation-cleanup-tool
+chmod +x log_cleanup.sh
 ```
 
-## Disclaimer
-When dry-run is disabled, files are modified and old archives may be removed.
+## Usage
+
+### Preview actions
+
+```bash
+DRY_RUN=true ./log_cleanup.sh ./sample-logs ./archive
+```
+
+### Apply rotation
+
+```bash
+DRY_RUN=false RETENTION_DAYS=7 DELETE_AFTER_DAYS=30 ./log_cleanup.sh /var/log/myapp ./archive
+```
+
+## Safety notes
+
+- With DRY_RUN=false the script truncates source logs and deletes old archives. Test on sample data first.
+
+## Limitations / next improvements
+
+- Processes only *.log files
+- Uses shell eval inside the action helper
+- No locking or coordination with running log writers
